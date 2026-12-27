@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "tag-first-vote",
+  "name": "Tag First Vote",
+  "version": "1.0.0",
+  "author": "Gigabit101",
+  "description": "Both partners vote on who takes the opening turn of each online cooperative Tag Duel.",
+  "separateSave": false
+}

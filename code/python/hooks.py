@@ -2,14 +2,23 @@
 from functools import wraps
 from inspect import signature
 import re
+import json
 
-MARKER = "-- TAG_FIRST_VOTE_V1"
+MARKER = "-- TAG_FIRST_VOTE_V2"
+OLD_MARKER = "-- TAG_FIRST_VOTE_V1"
+VIEW_KEY = "tagFirstVote"
+SKIP = """-- Coin toss: opponent starts
+Duel.SkipPhase(0,PHASE_DRAW,RESET_PHASE+PHASE_END,1)
+Duel.SkipPhase(0,PHASE_STANDBY,RESET_PHASE+PHASE_END,1)
+Duel.SkipPhase(0,PHASE_END,RESET_PHASE+PHASE_END,1)
+Duel.SkipPhase(0,PHASE_MAIN1,RESET_PHASE+PHASE_END,1)
+Duel.SkipPhase(1,PHASE_BATTLE,RESET_PHASE+PHASE_END,1)"""
 # OCGCore system text 100/101: Go first / Go second (relative to the voter).
 # EVENT_STARTUP occurs before the opening hands/first turn are dealt.
 # TagSwap emits the normal core message, so the game's existing active seat,
 # response routing, journal and deck ownership all keep working.
 VOTE = r"""
--- TAG_FIRST_VOTE_V1
+-- TAG_FIRST_VOTE_V2
 do
  if Duel.TagSwap and Duel.GetPlayersCount and Duel.GetPlayersCount(0)==2 and Duel.GetPlayersCount(1)==2 then
   local vote=Effect.GlobalEffect()
@@ -23,8 +32,10 @@ do
    local chosen=__TIE_SEAT__
    if first==0 and second==1 then chosen=0
    elseif first==1 and second==0 then chosen=1 end
-   __tag_first_vote_starter_v1=chosen
-   if chosen==0 then Duel.TagSwap(0) end
+   -- When opponents start, backend turn 1 is skipped and our next turn rotates.
+   local initial=(chosen+__OPPONENT_FIRST__)%2
+   __tag_first_vote_starter_v1=initial
+   if initial==0 then Duel.TagSwap(0) end
   end)
   Duel.RegisterEffect(vote,0)
  end
@@ -49,6 +60,41 @@ TEAMWORK_FIXED = """local function seat_of(p)
   return (turns - (p==0 and 1 or 0) + offset) % 2
  end"""
 
+def opening_team(script):
+    """Read the native duel metadata and cross-check the known skipped-turn implementation."""
+    if not isinstance(script, str):
+        return None
+    matches = re.findall(r"^-- SHADOW_RUN_AI (.+)$", script, re.M)
+    if len(matches) != 1:
+        return None
+    try:
+        first = json.loads(matches[0]).get("firstPlayer")
+    except (TypeError, ValueError, AttributeError):
+        return None
+    if type(first) is not int or first not in (0, 1):
+        return None
+    if first == 1 and script.count(SKIP) != 1:
+        return None
+    if first == 0 and "-- Coin toss: opponent starts" in script:
+        return None
+    return first
+
+
+def vote_view(view, duel):
+    """Decorate only detached host/guest run views during the two native votes."""
+    if not isinstance(view, dict) or view.get("phase") != "duel" or not isinstance(duel, dict):
+        return view
+    script = duel.get("passives")
+    responses = duel.get("responses")
+    run = view.get("run")
+    if not isinstance(script, str) or MARKER not in script or not isinstance(responses, list) or len(responses) >= 2 or not isinstance(run, dict):
+        return view
+    first = opening_team(script)
+    if first is None:
+        return view
+    return dict(view, run=dict(run, **{VIEW_KEY: {"opponentFirst": bool(first)}}))
+
+
 def inject(duel):
     if not isinstance(duel, dict) or duel.get("mode", "tag") != "tag":
         return False
@@ -59,7 +105,10 @@ def inject(duel):
     script = duel.get("passives")
     seed = duel.get("seed")
     if (not isinstance(script,str) or not script.startswith("-- SHADOW_RUN_RNG 2\n")
-        or MARKER in script or type(seed) is not int or duel.get("responses") != []):
+        or MARKER in script or OLD_MARKER in script or type(seed) is not int or duel.get("responses") != []):
+        return False
+    first = opening_team(script)
+    if first is None:
         return False
     # If a future Combined Strength version changes its seat detection,
     # do not silently break that effect by guessing how to adapt it.
@@ -69,7 +118,7 @@ def inject(duel):
         script=script.replace(TEAMWORK_SEAT,TEAMWORK_FIXED)
     # Seed-derived tie break is deterministic across host, guest and replay;
     # does not consume the duel RNG or cause a coin-toss relic to trigger.
-    vote=VOTE.replace("__TIE_SEAT__",str(seed%2))
+    vote=VOTE.replace("__TIE_SEAT__",str(seed%2)).replace("__OPPONENT_FIRST__",str(first))
     pos=script.index("\n")+1
     duel["passives"]=script[:pos]+vote+"\n"+script[pos:]
     return True
@@ -79,7 +128,8 @@ def _install():
     base=TagCampaign.prepare
     if getattr(base,"_tag_first_vote",False):
         return
-    if tuple(signature(base).parameters)!=("self",):
+    base_view=TagCampaign.view
+    if tuple(signature(base).parameters)!=("self",) or tuple(signature(base_view).parameters)!=("self","seat"):
         return
     @wraps(base)
     def prepare(self):
@@ -91,6 +141,11 @@ def _install():
         return result
     prepare._tag_first_vote=True
     TagCampaign.prepare=prepare
+    @wraps(base_view)
+    def view(self, seat):
+        return vote_view(base_view(self, seat), getattr(self, "duel", None))
+    view._tag_first_vote=True
+    TagCampaign.view=view
 
 def on_cards_installed(game):
     _install()

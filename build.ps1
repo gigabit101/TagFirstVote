@@ -10,7 +10,8 @@ if ($manifest.version -notmatch '^\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?$') {
 $files = @(
     "mod.json",
     "README.md",
-    "code/python/hooks.py"
+    "code/python/hooks.py",
+    "code/main.js"
 
 )
 foreach ($name in $files) {

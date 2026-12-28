@@ -2,8 +2,8 @@
   "format": 1,
   "id": "tag-first-vote",
   "name": "Tag First Vote",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "Gigabit101",
-  "description": "Both partners vote on who takes the opening turn of each online cooperative Tag Duel.",
+  "description": "Vote on the first playable teammate turn, with the actual opening team displayed.",
   "separateSave": false
 }

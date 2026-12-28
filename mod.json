@@ -2,8 +2,18 @@
   "format": 1,
   "id": "tag-first-vote",
   "name": "Tag First Vote",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "Gigabit101",
   "description": "Vote on the first playable teammate turn, with the actual opening team displayed.",
-  "separateSave": false
+  "separateSave": false,
+  "updateUrl": "https://github.com/gigabit101/TagFirstVote",
+  "changelog": [
+    {
+      "version": "1.1.1",
+      "date": "2026-12-28",
+      "notes": [
+        "Enable in-game GitHub update checks. No gameplay or save-format changes."
+      ]
+    }
+  ]
 }

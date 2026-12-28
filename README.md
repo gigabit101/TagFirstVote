@@ -1,4 +1,4 @@
-# Tag First Vote 1.1.0
+# Tag First Vote 1.1.1
 
 An online cooperative Tag Duel add-on for Yu-Gi-Oh! Rogue Duelist 0.2.69.
 
@@ -25,6 +25,10 @@ For a disagreement, the duel seed breaks the tie without consuming RNG or activa
 - Tags apply solely to newly prepared online cooperative campaign duels.
 - No changes to existing duel journals, installed game files, or saved campaign progress.
 - An unknown engine or Combined Strength implementation may cause the mod to skip the vote.
+
+## In-game updates
+
+Install 1.1.1 or later once from GitHub Releases. The game will then find newer tagged releases using the manifest's updateUrl. Open Mods and select Check for updates, or enable automatic updates. Restart after updating and approve any changed executable code when prompted. Both Tag players must use the same mod versions.
 
 ## Development
 
@@ -59,8 +63,8 @@ The repository tests exercise injection, exclusions, tie selection, replay guard
 Update `mod.json` and the changelog, then commit and push the matching version tag:
 
 ```sh
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.1.1
+git push origin v1.1.1
 ```
 
 GitHub Actions runs on a hosted Ubuntu runner, validates the tag, runs regression and syntax checks, builds and verifies the ZIP, and publishes it to GitHub Releases. Tags with or without the leading `v` are supported. No personal access token or extra secrets are required. The workflow will not overwrite an existing release asset.
@@ -72,6 +76,8 @@ Download the named **TagFirstVote-<version>.zip** release asset, not GitHub's ge
 Include both game and mod versions, whether you hosted or joined, your choices and what happened. Avoid posting room codes, personal information, save files or game/runtime dumps publicly.
 
 ## Changelog
+
+- **1.1.1** - Enable built-in GitHub update checks; no gameplay changes.
 
 - **1.0.0** — Native opening-player vote with deterministic tie handling, supported Tag rotation and Combined Strength compatibility.
 

@@ -2,12 +2,20 @@
   "format": 1,
   "id": "tag-first-vote",
   "name": "Tag First Vote",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "author": "Gigabit101",
   "description": "Vote on the first playable teammate turn, with the actual opening team displayed.",
   "separateSave": false,
   "updateUrl": "https://github.com/gigabit101/TagFirstVote",
   "changelog": [
+    {
+      "version": "1.2.0",
+      "date": "2026-12-28",
+      "notes": [
+        "Show the host’s Go first / Go second selection to the guest before they vote.",
+        "The guest can see the complementary choice to agree. Native duel responses remain replayable and existing duels are untouched."
+      ]
+    },
     {
       "version": "1.1.1",
       "date": "2026-12-28",

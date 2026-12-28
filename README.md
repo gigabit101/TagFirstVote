@@ -1,4 +1,4 @@
-# Tag First Vote 1.1.1
+# Tag First Vote 1.2.0
 
 An online cooperative Tag Duel add-on for Yu-Gi-Oh! Rogue Duelist 0.2.69.
 
@@ -15,7 +15,7 @@ The vote uses OCGCore's normal Tag Swap messages and duel selections rather than
 
 ## Install
 
-Install this ZIP through the in-game Mods menu, trust the Python code, enable it and restart both clients. Install the same version on both clients. At the opening vote, **Go first** means you want to be the first acting teammate on your team's playable turn; **Go second** means you want your partner to start. The opening-team banner distinguishes the two cases. If opponents go first, the teammate who was not selected is active for the opening opponent turn before rotation.
+Install this ZIP through the in-game Mods menu, trust the Python code, enable it and restart both clients. Install the same version on both clients. At the opening vote, **Go first** means you want to be the first acting teammate on your team's playable turn; **Go second** means you want your partner to start. The opening-team banner distinguishes the two cases. The guest also sees the host’s vote and the complementary choice that would agree with it, before selecting their own vote. The host vote is encoded in the normal guest choice order and survives replay/resync without extra messages. If opponents go first, the teammate who was not selected is active for the opening opponent turn before rotation.
 
 For a disagreement, the duel seed breaks the tie without consuming RNG or activating coin-toss effects. A game update or unknown Combined Strength script may cause the mod to skip injecting the vote rather than modifying unknown code.
 
@@ -76,6 +76,8 @@ Download the named **TagFirstVote-<version>.zip** release asset, not GitHub's ge
 Include both game and mod versions, whether you hosted or joined, your choices and what happened. Avoid posting room codes, personal information, save files or game/runtime dumps publicly.
 
 ## Changelog
+
+- **1.2.0** - Guest sees the host’s opening preference and the choice needed to agree.
 
 - **1.1.1** - Enable built-in GitHub update checks; no gameplay changes.
 

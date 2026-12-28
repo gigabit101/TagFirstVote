@@ -101,5 +101,11 @@ jobs:
               gh release upload "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY"
             fi
           else
-            gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Tag First Vote $VERSION"
+            notes="$RUNNER_TEMP/tag-first-vote-release-notes.md"
+            jq -r --arg version "$VERSION" '(.changelog // [] | map(select(.version == $version)) | .[0].notes // [])[] | "- " + .' mod.json > "$notes"
+            if [ -s "$notes" ]; then
+              gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file "$notes" --title "Tag First Vote $VERSION"
+            else
+              gh release create "$GITHUB_REF_NAME" "$ASSET" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Tag First Vote $VERSION"
+            fi
           fi

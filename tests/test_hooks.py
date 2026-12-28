@@ -33,6 +33,8 @@ def test_injection():
         assert f"local chosen={seed % 2}" in script
         assert f"local initial=(chosen+{int(opponent_first)})%2" in script
         assert "Duel.SelectOption(0,100,101)" in script
+        assert "first==0 and 100 or 101,first==0 and 101 or 100" in script
+        assert "local second=first==0 and encoded or 1-encoded" in script
         assert script.endswith("-- synthetic fixture\n")
         assert {**duel, "passives": original["passives"]} == original
         snapshot = copy.deepcopy(duel)
@@ -118,13 +120,17 @@ def test_views_and_unsupported_scripts():
         for seat in (0,1):
             view={"phase":"duel","seat":seat,"run":{"untouched":True}}
             original=copy.deepcopy(view)
-            assert hooks.vote_view(view,duel)["run"][hooks.VIEW_KEY]=={"opponentFirst":first}
+            assert hooks.vote_view(view,duel)["run"][hooks.VIEW_KEY]=={"opponentFirst":first,"showHostVote":seat==1}
             assert view==original
         duel["responses"]=[{},{}]
         assert hooks.vote_view(view,duel)==view
+    previous=fresh_duel(passives=fresh_duel()["passives"]+hooks.PREVIOUS_MARKER)
+    view={"phase":"duel","seat":1,"run":{}}
+    assert hooks.vote_view(view,previous)["run"][hooks.VIEW_KEY]=={"opponentFirst":False}
     for script in (
         "-- SHADOW_RUN_RNG 2\n",
         fresh_duel()["passives"] + hooks.OLD_MARKER,
+        fresh_duel()["passives"] + hooks.PREVIOUS_MARKER,
         fresh_duel()["passives"].replace('"firstPlayer": 0','"firstPlayer": 1'),
         fresh_duel(2, True)["passives"].replace(hooks.SKIP,""),
     ):

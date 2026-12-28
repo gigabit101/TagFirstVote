@@ -8,7 +8,9 @@ export function decorateVote(api, doc = document) {
     if (buttons.length !== 2 || buttons[0].dataset.response !== "0" || buttons[1].dataset.response !== "1") continue;
     // Only the exact native opening-vote labels. Never modify other card prompts.
     const label = b => [...b.querySelectorAll("b,span")].map(x => x.textContent.trim()).concat(b.textContent.trim());
-    if (!label(buttons[0]).includes("Go first") || !label(buttons[1]).includes("Go second")) continue;
+    const normal = label(buttons[0]).includes("Go first") && label(buttons[1]).includes("Go second");
+    const reversed = label(buttons[0]).includes("Go second") && label(buttons[1]).includes("Go first");
+    if (!normal && !(info.showHostVote === true && reversed)) continue;
     const prompt = choices.closest(".prompt");
     if (!prompt || prompt.querySelector("[data-tag-first-vote]")) continue;
     const note = doc.createElement("div");
@@ -23,6 +25,15 @@ export function decorateVote(api, doc = document) {
       ? "Vote who takes your team's first playable turn, after the opponents. Go first = you; Go second = your partner."
       : "Vote who takes turn one. Go first = you; Go second = your partner.";
     note.append(title, detail);
+    if (info.showHostVote === true) {
+      const host = doc.createElement("p");
+      host.setAttribute("data-tag-first-vote-host", "true");
+      host.style.cssText = "margin:8px 0 0;padding-top:8px;border-top:1px solid #5da3cf;color:#ffe4a6;font-weight:600";
+      host.textContent = normal
+        ? "Host chose Go first. Choose Go second to agree."
+        : "Host chose Go second. Choose Go first to agree.";
+      note.append(host);
+    }
     choices.insertAdjacentElement("beforebegin", note);
   }
 }

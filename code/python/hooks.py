@@ -4,7 +4,8 @@ from inspect import signature
 import re
 import json
 
-MARKER = "-- TAG_FIRST_VOTE_V2"
+MARKER = "-- TAG_FIRST_VOTE_V3"
+PREVIOUS_MARKER = "-- TAG_FIRST_VOTE_V2"
 OLD_MARKER = "-- TAG_FIRST_VOTE_V1"
 VIEW_KEY = "tagFirstVote"
 SKIP = """-- Coin toss: opponent starts
@@ -18,7 +19,7 @@ Duel.SkipPhase(1,PHASE_BATTLE,RESET_PHASE+PHASE_END,1)"""
 # TagSwap emits the normal core message, so the game's existing active seat,
 # response routing, journal and deck ownership all keep working.
 VOTE = r"""
--- TAG_FIRST_VOTE_V2
+-- TAG_FIRST_VOTE_V3
 do
  if Duel.TagSwap and Duel.GetPlayersCount and Duel.GetPlayersCount(0)==2 and Duel.GetPlayersCount(1)==2 then
   local vote=Effect.GlobalEffect()
@@ -28,7 +29,10 @@ do
    e:Reset()
    local first=Duel.SelectOption(0,100,101)
    Duel.TagSwap(0)
-   local second=Duel.SelectOption(0,100,101)
+   -- The peer receives the same native options after replaying the host response.
+   -- Order encodes the host vote; translate the guest's index back to its semantic choice.
+   local encoded=Duel.SelectOption(0,first==0 and 100 or 101,first==0 and 101 or 100)
+   local second=first==0 and encoded or 1-encoded
    local chosen=__TIE_SEAT__
    if first==0 and second==1 then chosen=0
    elseif first==1 and second==0 then chosen=1 end
@@ -87,12 +91,17 @@ def vote_view(view, duel):
     script = duel.get("passives")
     responses = duel.get("responses")
     run = view.get("run")
-    if not isinstance(script, str) or MARKER not in script or not isinstance(responses, list) or len(responses) >= 2 or not isinstance(run, dict):
+    if not isinstance(script, str) or (MARKER not in script and PREVIOUS_MARKER not in script) or not isinstance(responses, list) or len(responses) >= 2 or not isinstance(run, dict):
         return view
     first = opening_team(script)
     if first is None:
         return view
-    return dict(view, run=dict(run, **{VIEW_KEY: {"opponentFirst": bool(first)}}))
+    info = {"opponentFirst": bool(first)}
+    if MARKER in script:
+        # The guest decodes the current native option order. We never rely on a
+        # mid-duel view refresh (the normal peer step journal supplies the vote).
+        info["showHostVote"] = type(view.get("seat")) is int and view["seat"] == 1
+    return dict(view, run=dict(run, **{VIEW_KEY: info}))
 
 
 def inject(duel):
@@ -105,7 +114,7 @@ def inject(duel):
     script = duel.get("passives")
     seed = duel.get("seed")
     if (not isinstance(script,str) or not script.startswith("-- SHADOW_RUN_RNG 2\n")
-        or MARKER in script or OLD_MARKER in script or type(seed) is not int or duel.get("responses") != []):
+        or MARKER in script or PREVIOUS_MARKER in script or OLD_MARKER in script or type(seed) is not int or duel.get("responses") != []):
         return False
     first = opening_team(script)
     if first is None:

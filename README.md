@@ -84,3 +84,5 @@ Include both game and mod versions, whether you hosted or joined, your choices a
 - **1.0.0** — Native opening-player vote with deterministic tie handling, supported Tag rotation and Combined Strength compatibility.
 
 Created by **Gigabit101**. Unofficial fan-made mod, not affiliated with the game developers or Konami.
+
+In the Mods menu, **Copy GitHub link** copies this mod’s latest GitHub release URL. If the clipboard is unavailable, select and copy the displayed link manually.

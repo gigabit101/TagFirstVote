@@ -2,12 +2,19 @@
   "format": 1,
   "id": "tag-first-vote",
   "name": "Tag First Vote",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "Gigabit101",
   "description": "Vote on the first playable teammate turn, with the actual opening team displayed.",
   "separateSave": false,
   "updateUrl": "https://github.com/gigabit101/TagFirstVote",
   "changelog": [
+    {
+      "version": "1.2.1",
+      "date": "2027-01-01",
+      "notes": [
+        "Add a Copy GitHub link button to the Mods menu, with a selectable URL fallback if clipboard access is unavailable. UI only; no gameplay or save changes."
+      ]
+    },
     {
       "version": "1.2.0",
       "date": "2026-12-28",
